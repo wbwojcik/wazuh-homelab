@@ -18,7 +18,7 @@ machines first. Not affiliated with Wazuh or Anthropic.
   agents, and enrollment needs a password.
 - Windows 11 laptops with the Wazuh agent and Sysmon.
 - Alerts at level 12 and up go out as a readable email through postfix and Gmail. Critical
-  vulnerabilities come once a day as a single list.
+  vulnerabilities come once a day as a single list, and every Sunday each laptop gets a weekly summary.
 - Old alerts are deleted after 90 days, which keeps a 4 GB box happy.
 
 ![How it fits together](docs/img/architecture.svg)
@@ -35,6 +35,11 @@ An alert email, here for a USB stick that was never plugged in before:
 And the daily vulnerability email (the CVE numbers in this example are made up):
 
 <img src="docs/img/email-vulnerabilities.png" alt="Example daily vulnerability email" width="700">
+
+And once a week, one summary per laptop: urgent alerts with what to do about them, every USB device that
+was plugged in, and new files:
+
+<img src="docs/img/email-weekly-summary.png" alt="Example weekly summary email" width="700">
 
 ## Docs
 
@@ -55,10 +60,11 @@ Roughly in the order I'd do them again:
 13. [DNS watch](docs/13-dns-watch.md) - lookups of known malware and phishing domains
 14. [Claude MCP server](docs/14-claude-mcp.md) - read-only access for Claude
 15. [Troubleshooting](docs/15-troubleshooting.md) - things that broke and how I fixed them
+16. [Weekly summary](docs/16-weekly-summary.md) - one email per laptop every Sunday: alerts, USB devices, new files
 
 ## Folders
 
-- `server/` - rules, the email script, vulnerability digest, config backup, bad-domain list updater,
+- `server/` - rules, the email script, vulnerability digest, weekly summary, config backup, bad-domain list updater,
   index policies and `agent.conf` snippets
 - `windows/` - PowerShell scripts for the laptops
 - `mcp-server/` - the MCP server

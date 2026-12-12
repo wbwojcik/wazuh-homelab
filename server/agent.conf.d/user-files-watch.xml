@@ -1,0 +1,9 @@
+<!-- Append to /var/ossec/etc/shared/default/agent.conf. See docs/16-weekly-summary.md.
+     New programs, scripts, documents, archives and disk images in every user's Downloads, Desktop and
+     Documents (all Windows laptops, also ones without Sysmon). Each new file is rule 554
+     (level 5, dashboard only); the weekly summary email lists them. Other file types are ignored. -->
+<agent_config os="Windows">
+  <syscheck>
+    <directories realtime="yes" recursion_level="3" restrict=".exe$|.msi$|.msix$|.appx$|.dll$|.scr$|.com$|.ps1$|.psm1$|.bat$|.cmd$|.vbs$|.js$|.jse$|.wsf$|.hta$|.lnk$|.jar$|.py$|.zip$|.rar$|.7z$|.tar$|.gz$|.tgz$|.cab$|.iso$|.img$|.vhd$|.vhdx$|.vmdk$|.ova$|.pdf$|.doc$|.docx$|.docm$|.xls$|.xlsx$|.xlsm$|.ppt$|.pptx$|.odt$|.ods$|.rtf$|.txt$|.csv$|.epub$">C:\Users\*\Downloads,C:\Users\*\Desktop,C:\Users\*\Documents</directories>
+  </syscheck>
+</agent_config>

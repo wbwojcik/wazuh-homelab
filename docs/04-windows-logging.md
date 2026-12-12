@@ -78,6 +78,8 @@ After any agent restart, check the service actually came back:
   Disk drives > the stick > Uninstall device, then plug it in again.
 - Audit policy: `auditpol /set /subcategory:"{0CCE922F-69AE-11D9-BED3-505054503030}" /success:enable`
   (runs the same setting again) fires 100231.
+- Every USB connection (not only new devices): see [docs/16](16-weekly-summary.md), which turns on the
+  Plug and Play Events audit setting (event 6416).
 - New user: `net user wazuhtest P@ss-w0rd-123 /add` then `net user wazuhtest /delete` fires 100232.
 
 ## Notes on writing Windows rules
