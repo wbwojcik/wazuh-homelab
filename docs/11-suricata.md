@@ -24,7 +24,22 @@ home network needs a separate box on a mirrored switch port.
   Add your own harmless signatures there ([05](05-noise-tuning.md#example-quiet-a-suricata-signature)).
 - Rate limit: the same signature on the same laptop emails at most once per 30 minutes.
 
-## Install steps (PowerShell as Administrator)
+## Quick install (script)
+
+1. Install [Npcap](https://npcap.com) and the Suricata MSI from https://suricata.io/download/, both with default options.
+2. PowerShell as Administrator, one line:
+   ```powershell
+   irm https://raw.githubusercontent.com/wbwojcik/wazuh-homelab/main/windows/suricata-setup.ps1 -OutFile $env:TEMP\ss.ps1; powershell -ExecutionPolicy Bypass -File $env:TEMP\ss.ps1
+   ```
+   [windows/suricata-setup.ps1](../windows/suricata-setup.ps1) does steps 2 to 5 below: Npcap on the Path, rules for the
+   installed version, [windows/suricata.yaml](../windows/suricata.yaml) (the old one stays as `suricata.yaml.orig`),
+   the `-T` test, the service on the connected Wi-Fi adapter, and a weekly log cleanup task. Running it again also
+   updates the rules. On a laptop that already runs Suricata, `-Update` only replaces `suricata.yaml`, deletes
+   `stats.log` and adds the cleanup task.
+3. Restart the laptop, then check: `powershell -ExecutionPolicy Bypass -File $env:TEMP\ss.ps1 -Check`.
+4. Server side as below.
+
+## Install steps by hand (PowerShell as Administrator)
 
 1. Install the Windows MSI from https://suricata.io/download/ with default settings.
 2. Suricata can't find Npcap's `wpcap.dll` (exit code -1073741515 = DLL not found), because Npcap
@@ -48,8 +63,9 @@ home network needs a separate box on a mirrored switch port.
    - A new `eve-log` output first in `outputs:` with `filename: alerts.json` and `types: [alert]`;
      the original `eve-log` (eve.json, every connection and DNS lookup) is `enabled: no`.
      Windows never trims these files, so the full eve.json would fill the disk.
-   - The `stats` and `fast` outputs are `enabled: no`: stats.log grows by hundreds of KB within
-     minutes, and fast.log only repeats alerts.json.
+   - The `stats` and `fast` outputs are `enabled: no`, and so is the global `stats:` section at the top:
+     stats.log gets a new block every 8 seconds and is never trimmed (it reached 1.8 GB in 7 weeks), and
+     fast.log only repeats alerts.json.
    - Check: `.\suricata.exe -T -c suricata.yaml` ends with "successfully loaded".
 5. Service on the Wi-Fi adapter, then restart the laptop so the service sees the new Path:
    ```powershell
@@ -97,5 +113,8 @@ Repeat step 3 (download, merge, drop `file.magic`), run the `-T` check, then `Re
 
 ## Known limits
 
-- `alerts.json` itself is never trimmed. It only holds alerts (small), but check its size now and then.
+- Windows never trims Suricata's logs. The scheduled task "Suricata log cleanup" (Sundays 04:00, as SYSTEM) deletes
+  `alerts.json` over 20 MB, `suricata.log` over 10 MB and any `stats.log`, stopping Suricata for a few seconds.
+  Wazuh has already sent every alert to the server, so nothing is lost. `alerts.json` grew about 4.5 MB in 7 weeks.
+- If `log\stats.log` exists, the stats output is still on: see step 4.
 - Only this laptop's traffic.
