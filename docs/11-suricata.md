@@ -33,7 +33,9 @@ home network needs a separate box on a mirrored switch port.
    ```
    [windows/suricata-setup.ps1](../windows/suricata-setup.ps1) does steps 2 to 5 below: Npcap on the Path, rules for the
    installed version, [windows/suricata.yaml](../windows/suricata.yaml) (the old one stays as `suricata.yaml.orig`),
-   the `-T` test, and the service on the connected Wi-Fi adapter. Running it again also updates the rules.
+   the `-T` test, the service on the connected Wi-Fi adapter, and a weekly log cleanup task. Running it again also
+   updates the rules. On a laptop that already runs Suricata, `-Update` only replaces `suricata.yaml`, deletes
+   `stats.log` and adds the cleanup task.
 3. Restart the laptop, then check: `powershell -ExecutionPolicy Bypass -File $env:TEMP\ss.ps1 -Check`.
 4. Server side as below.
 
@@ -111,6 +113,8 @@ Repeat step 3 (download, merge, drop `file.magic`), run the `-T` check, then `Re
 
 ## Known limits
 
-- `alerts.json` itself is never trimmed. It only holds alerts (about 4.5 MB in 7 weeks), but check its size now and then.
+- Windows never trims Suricata's logs. The scheduled task "Suricata log cleanup" (Sundays 04:00, as SYSTEM) deletes
+  `alerts.json` over 20 MB, `suricata.log` over 10 MB and any `stats.log`, stopping Suricata for a few seconds.
+  Wazuh has already sent every alert to the server, so nothing is lost. `alerts.json` grew about 4.5 MB in 7 weeks.
 - If `log\stats.log` exists, the stats output is still on: see step 4.
 - Only this laptop's traffic.
